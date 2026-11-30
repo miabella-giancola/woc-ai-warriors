@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WOC Trail Help</title>
+  <style>
+    :root { --pine:#174c3c; --moss:#2f735c; --sand:#f6f1e7; --sun:#eaa54c; --ink:#18302a; --line:#d9dfd5; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:var(--sand); }
+    header { padding:28px 7vw; background:var(--pine); color:white; }
+    header p { margin:6px 0 0; opacity:.85; }
+    main { width:min(960px, 90vw); margin:30px auto 48px; display:grid; grid-template-columns:1fr 1.2fr; gap:22px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 8px 24px rgba(23,76,60,.07); }
+    h1 { margin:0; font-size:28px; } h2 { margin:0 0 12px; font-size:20px; }
+    .tag { display:inline-block; background:#e5f0e9; color:var(--pine); border-radius:999px; padding:6px 10px; font-size:12px; font-weight:bold; }
+    .faq { width:100%; text-align:left; margin:9px 0; padding:13px; background:#f7faf7; color:var(--ink); border:1px solid var(--line); border-radius:10px; cursor:pointer; font-size:14px; }
+    .faq:hover { border-color:var(--moss); background:#edf5ef; }
+    label { display:block; margin:18px 0 7px; font-weight:bold; font-size:14px; }
+    textarea { width:100%; min-height:105px; resize:vertical; padding:12px; border:1px solid var(--line); border-radius:10px; font:inherit; }
+    button.primary { margin-top:12px; background:var(--moss); border:0; color:white; padding:12px 16px; border-radius:9px; font-weight:bold; cursor:pointer; }
+    .reply { min-height:186px; padding:16px; border-radius:12px; background:#f5f8f5; border-left:5px solid var(--moss); line-height:1.48; }
+    .review { margin-top:17px; padding:12px; background:#fff4df; border-radius:10px; font-size:13px; }
+    .escalate { margin-top:13px; background:white; color:var(--pine); border:1px solid var(--pine); padding:10px 13px; border-radius:9px; cursor:pointer; font-weight:bold; }
+    .hidden { display:none; }
+    footer { text-align:center; color:#55645e; font-size:12px; padding-bottom:28px; }
+    @media (max-width:720px) { main { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="tag">WASATCH OUTFITTERS COLLECTIVE</span>
+    <h1>Trail Help</h1>
+    <p>Fast answers for routine questions, with a real WOC teammate available for anything complex.</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Popular questions</h2>
+      <button class="faq" data-q="Do you have rental gear available this weekend?">Rental availability this weekend</button>
+      <button class="faq" data-q="Can I dispute a late fee?">Late-fee dispute</button>
+      <button class="faq" data-q="What gear do you recommend for a beginner?">Beginner gear recommendation</button>
+      <button class="faq" data-q="How do I register for a class?">Class registration</button>
+      <label for="question">Or ask Trail Help</label>
+      <textarea id="question" placeholder="Example: I need a tent rental for Saturday."></textarea>
+      <button class="primary" id="ask">Get a draft answer</button>
+    </section>
+    <section class="card">
+      <h2>Support response</h2>
+      <div class="reply" id="reply">Hi! I can help with rental information, gear recommendations, classes, and late-fee questions. Choose a topic or type your question.</div>
+      <div class="review"><strong>Human-review guardrail:</strong> Trail Help provides an initial draft only. A WOC staff member reviews exceptions, fee decisions, safety questions, and any request involving customer-account information.</div>
+      <button class="escalate" id="escalate">Send this to a WOC team member</button>
+      <p class="hidden" id="confirmation"><strong>Request queued.</strong> A WOC team member will review the conversation and follow up through the original contact channel.</p>
+    </section>
+  </main>
+  <footer>Class prototype for IS 3060. No customer data is collected or stored.</footer>
+  <script>
+    const question = document.getElementById('question');
+    const reply = document.getElementById('reply');
+    const answers = {
+      rental: 'Rental availability changes quickly by location and date. I can collect your preferred date, store, and gear type, then a WOC team member can confirm inventory before making a reservation.',
+      fee: 'I can explain the late-fee policy, but I cannot approve or waive a fee. Please share your rental number and a short description of the issue; a WOC staff member will review the request.',
+      gear: 'For beginner trips, WOC can help match gear to your activity, weather, group size, and experience level. A staff member should confirm fit and safety requirements before you rent.',
+      class: 'You can register for classes after confirming the date, location, and open seats. I can gather those details, and WOC staff can verify availability and complete registration.'
+    };
+    function answer(text) {
+      const t = text.toLowerCase();
+      if (t.includes('fee') || t.includes('late')) return answers.fee;
+      if (t.includes('gear') || t.includes('beginner') || t.includes('recommend')) return answers.gear;
+      if (t.includes('class') || t.includes('register')) return answers.class;
+      if (t.includes('rental') || t.includes('available') || t.includes('tent') || t.includes('weekend')) return answers.rental;
+      return 'Thanks for reaching out. I can draft a response, but this question needs a WOC teammate to confirm the details. Please use “Send this to a WOC team member” so staff can follow up.';
+    }
+    document.querySelectorAll('.faq').forEach(button => button.addEventListener('click', () => { question.value = button.dataset.q; reply.textContent = answer(question.value); }));
+    document.getElementById('ask').addEventListener('click', () => { reply.textContent = answer(question.value || ''); });
+    document.getElementById('escalate').addEventListener('click', () => document.getElementById('confirmation').classList.remove('hidden'));
+  </script>
+</body>
+</html>
